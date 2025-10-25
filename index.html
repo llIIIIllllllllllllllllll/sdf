@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Любимой</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    background: linear-gradient(45deg, pink, lightblue);
+    font-family: Arial, sans-serif;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  #startBtn {
+    padding: 20px 40px;
+    font-size: 20px;
+    background-color: #fff;
+    border: 3px solid #ccc;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    margin-bottom: 50px;
+  }
+
+  #startBtn:hover {
+    background-color: #f0f0f0;
+    transform: scale(1.05);
+  }
+
+  #text-display {
+    font-size: 40px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    min-height: 50px;
+  }
+
+  /* Анимация появления слова */
+  .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(-20px);
+    animation: fadeInUp 0.8s forwards;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 30px;
+    color: red;
+    pointer-events: none;
+    user-select: none;
+    opacity: 1;
+    animation: floatUp 1s ease-out;
+  }
+
+  @keyframes floatUp {
+    from {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(-80px) scale(1.2);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button id="startBtn">Начать показ</button>
+<div id="text-display"></div>
+
+<script>
+  const text = "Катюша, любимая, спасибо тебе за эти 2 месяца. Благодаря тебе они были ну просто шикарные ты просто лучшая и всегда такой останешься, да подарок скромный но уж какой есть, БЕЗУУУУМНО ЛЮБЛЮ ТЕБЯ!!!";
+  const words = text.split(' ');
+  let currentWordIndex = 0;
+  let intervalId = null;
+  let totalHeartCount = 0; // Общее количество сердечек
+
+  const startBtn = document.getElementById('startBtn');
+  const textDisplay = document.getElementById('text-display');
+
+startBtn.addEventListener('click', () => {
+  if (intervalId) {
+    clearInterval(intervalId);
+  }
+  // Очистка
+  textDisplay.innerHTML = '';
+  currentWordIndex = 0;
+  totalHeartCount = 0;
+  // Запускаем показ слов
+  // Очень быстрый интервал — 300 мс
+  intervalId = setInterval(() => {
+    showNextWord();
+    if (currentWordIndex >= words.length) {
+      clearInterval(intervalId);
+    }
+  }, 300);
+});
+
+function showNextWord() {
+  if (currentWordIndex >= words.length) return;
+
+  const word = words[currentWordIndex];
+
+  // Добавляем пробел перед словами, начиная со второго
+  if (currentWordIndex > 0) {
+    textDisplay.appendChild(document.createTextNode(' '));
+  }
+
+  // Создаем элемент слова с анимацией
+  const wordSpan = document.createElement('span');
+  wordSpan.className = 'word';
+  wordSpan.textContent = word;
+  textDisplay.appendChild(wordSpan);
+
+  // Создаем число сердечек, равное номеру слова (1, 2, 3...)
+  createHearts(currentWordIndex + 1);
+
+  // Обновляем счетчик
+  currentWordIndex++;
+}
+
+function createHearts(count) {
+  for (let i = 0; i < count; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = '❤️';
+
+    const maxX = window.innerWidth - 40;
+    const maxY = window.innerHeight - 40;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    heart.style.left = `${x}px`;
+    heart.style.top = `${y}px`;
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+      if (heart.parentNode) {
+        heart.remove();
+      }
+    }, 1000);
+  }
+}
+</script>
+
+</body>
+</html>
